@@ -110,7 +110,7 @@ const Footer = () => {
                 </p>
               </div>
               <p className="m-0 max-w-sm text-[13px] leading-[1.7] text-white/65">
-                Un Think-Do Tank républicain : veille, influence et protection au service des décideurs publics et
+                Un Think-Do Tank républicain : veille, innovation, influence et protection au service des décideurs publics et
                 privés du Cameroun.
               </p>
               <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-[13px] text-white/80">
