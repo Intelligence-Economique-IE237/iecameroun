@@ -11,6 +11,7 @@ import Evenements from "./pages/Evenements";
 import Evenement from "./pages/Evenement";
 import Actualites from "./pages/Actualites";
 import Actualite from "./pages/Actualite";
+import Publications from "./pages/Publications";
 import MentionsLegales from "./pages/MentionsLegales";
 import Confidentialite from "./pages/Confidentialite";
 
@@ -21,7 +22,7 @@ function App() {
 
   useEffect(() => {
     if (action !== "POP") {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
   }, [action, pathname]);
 
@@ -55,6 +56,7 @@ function App() {
       <Route path="/" element={<PageContainer />} />
       <Route path="/evenements" element={<Evenements />} />
       <Route path="/evenements/:slug" element={<Evenement />} />
+      <Route path="/publications" element={<Publications />} />
       <Route path="/actualites" element={<Actualites />} />
       <Route path="/actualites/:slug" element={<Actualite />} />
       <Route path="/mentions-legales" element={<MentionsLegales />} />

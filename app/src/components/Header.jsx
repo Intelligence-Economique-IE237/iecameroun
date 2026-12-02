@@ -10,7 +10,7 @@ import SelecteurLangue from "../traduction/SelecteurLangue";
 export const navItems = [
   { label: "À propos", target: "a-propos" },
   { label: "Nos offres", target: "offres-services" },
-  { label: "Publications", target: "publications" },
+  { label: "Publications", to: "/publications" },
   { label: "Actualités", to: "/actualites" },
   { label: "Événements", to: "/evenements" },
   { label: "Galerie", target: "galerie" },

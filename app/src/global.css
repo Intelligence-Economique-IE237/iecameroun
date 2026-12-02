@@ -6,6 +6,12 @@
 
 html {
   background-color: #ffffff;
+  /* Laisse la place de la barre de navigation fixe quand on défile vers un élément */
+  scroll-padding-top: 5.5rem;
+}
+/* Défilement fluide sur tout le site, sauf si le visiteur a demandé moins d'animations */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 /* Une seule police sur tout le site : Inter (texte et titres) */
 body {

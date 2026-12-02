@@ -1,10 +1,13 @@
-import { Download, ExternalLink } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Download, ExternalLink } from "lucide-react";
 import RevealOnScroll from "../RevealOnScroll";
 import { EnteteSection, Etiquette, Section, couleurType } from "../ui";
 import { dateLongue, getLivrables, urlFichier, useApi } from "../../api";
 import { telecharger } from "../../utils/telechargement";
 
-// Livrables publiés depuis le panneau admin, présentés comme une liste de documents
+// Les 4 derniers livrables publiés depuis le panneau admin ; la liste complète est sur /publications
+const NOMBRE_ACCUEIL = 4;
+
 const Publications = () => {
   const { donnees, chargement, erreur } = useApi(getLivrables, "livrables");
 
@@ -35,7 +38,7 @@ const Publications = () => {
                 </p>
             )}
 
-            {donnees?.map((l, i) => {
+            {donnees?.slice(0, NOMBRE_ACCUEIL).map((l, i) => {
               const pdf = urlFichier(l.fichier);
               return (
                   <RevealOnScroll key={l.id} delay={i * 70} className="border-b border-border last:border-none">
@@ -71,6 +74,18 @@ const Publications = () => {
                   </RevealOnScroll>
               );
             })}
+
+            {donnees?.length > 0 && (
+                <div className="py-6">
+                  <Link
+                      to="/publications"
+                      className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-primary no-underline hover:underline"
+                  >
+                    Toutes les publications{donnees.length > NOMBRE_ACCUEIL && ` (${donnees.length})`}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+            )}
           </div>
         </div>
       </Section>

@@ -31,7 +31,6 @@ const ActualiteCard = ({ actualite }) => {
           <span className="inline-flex items-center gap-1.5 text-[12px] text-[#5A5A5A]">
             <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
             {dateLongue(actualite.publie_le)}
-            {actualite.auteur && <span className="truncate">· Par {actualite.auteur}</span>}
           </span>
           <h3 className="m-0 text-[17px] font-bold leading-snug text-heading transition-colors group-hover:text-primary">
             {actualite.titre}
@@ -53,7 +52,6 @@ ActualiteCard.propTypes = {
     resume: PropTypes.string,
     image: PropTypes.string,
     publie_le: PropTypes.string,
-    auteur: PropTypes.string,
   }).isRequired,
 };
 

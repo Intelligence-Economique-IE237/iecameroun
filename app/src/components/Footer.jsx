@@ -28,7 +28,7 @@ const colonnes = [
   {
     titre: "Contenus",
     liens: [
-      { label: "Publications", target: "publications" },
+      { label: "Publications", to: "/publications" },
       { label: "Actualités", to: "/actualites" },
       { label: "Événements", to: "/evenements" },
     ],

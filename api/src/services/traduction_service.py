@@ -11,9 +11,6 @@ le quota gratuit de DeepL (500 000 caractères/mois) ne sert qu'aux textes nouve
 La terminologie d'IE237 (src/core/glossaire.py) est imposée : textes identiques remplacés
 directement, et glossaire DeepL pour les termes à l'intérieur des phrases.
 
-Services pris en charge (le premier configuré est utilisé) :
-- DeepL API Free  → DEEPL_API_KEY       (meilleure qualité, gratuit jusqu'à 500 000 car./mois)
-- LibreTranslate  → LIBRETRANSLATE_URL  (logiciel libre, auto-hébergeable, sans quota)
 """
 import hashlib
 import json

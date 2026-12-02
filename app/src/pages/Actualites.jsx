@@ -37,7 +37,6 @@ const ALaUne = ({ actualite }) => {
           {actualite.resume && <p className="m-0 line-clamp-4 text-[16px] leading-7 text-body">{actualite.resume}</p>}
           <p className="m-0 text-[13px] text-muted">
             {dateLongue(actualite.publie_le)}
-            {actualite.auteur && ` · Par ${actualite.auteur}`}
           </p>
           <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-primary">
             Lire l&apos;article <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

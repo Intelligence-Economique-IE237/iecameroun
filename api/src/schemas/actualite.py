@@ -31,7 +31,7 @@ class ChangementStatut(BaseModel):
 
 
 class ActualitePublique(BaseModel):
-    """Ce que voit le site : jamais les commentaires internes de validation."""
+    """Ce que voit le site : jamais les commentaires internes de validation, ni l'auteur."""
 
     id: int
     titre: str
@@ -39,7 +39,6 @@ class ActualitePublique(BaseModel):
     resume: str
     contenu: str
     image: Optional[str]
-    auteur: str
     publie: bool
     publie_le: Optional[datetime]
     cree_le: datetime
@@ -49,6 +48,7 @@ class ActualitePublique(BaseModel):
 class ActualiteLecture(ActualitePublique):
     """Ce que voit le panneau admin."""
 
+    auteur: str  # visible seulement dans l'admin, jamais sur le site
     statut: Statut
     commentaire: str
     soumis_le: Optional[datetime]

@@ -18,17 +18,6 @@ const Retour = () => (
     </Link>
 );
 
-// Auteur affiché : le compte qui a publié l'article, sinon le Think-Do Tank
-const nomAuteur = (actualite) => actualite.auteur || "IE237";
-
-const initiales = (nom) =>
-    nom
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((m) => m[0].toUpperCase())
-        .join("");
-
 const tempsLecture = (html) => {
   const mots = (html || "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(mots / 220));
@@ -199,11 +188,12 @@ const Actualite = () => {
                       )}
 
                       <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3">
-                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-[14px] font-semibold text-white">
-                          {initiales(nomAuteur(actualite))}
+                        {/* Signé par le Think-Do Tank : l'auteur n'est visible que dans le panneau admin */}
+                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-border bg-white">
+                          <img src="/logo-ie237.svg" alt="" className="h-7 w-7" />
                         </span>
                         <div className="text-[14px] leading-snug">
-                          <p className="m-0 font-semibold text-heading">Par {nomAuteur(actualite)}</p>
+                          <p className="m-0 font-semibold text-heading">Par IE237</p>
                           <p className="m-0 text-muted">
                             <time dateTime={actualite.publie_le}>{dateLongue(actualite.publie_le)}</time>
                             {" · "}
