@@ -1,92 +1,118 @@
+import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
-import { ArrowRight, Download, ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import RevealOnScroll from "../RevealOnScroll";
-import { EnteteSection, Etiquette, Section, couleurType } from "../ui";
-import { dateLongue, getLivrables, urlFichier, useApi } from "../../api";
-import { telecharger } from "../../utils/telechargement";
+import VignettePublication from "../VignettePublication";
+import { EnteteSection, Section } from "../ui";
+import { dateLongue, getLivrables, useApi } from "../../api";
+import { lienType, regrouperParType } from "../../data/typesPublications";
 
-// Les 4 derniers livrables publiés depuis le panneau admin ; la liste complète est sur /publications
-const NOMBRE_ACCUEIL = 4;
+const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+
+// Une carte par type de publication : un clic ouvre /publications filtrée sur ce type
+const CarteType = ({ groupe }) => (
+    <Link
+        to={lienType(groupe.etiquette)}
+        className="group flex h-full flex-col rounded-lg border border-border bg-surface p-5 text-inherit no-underline transition duration-300 hover:-translate-y-1 hover:border-heading/30 hover:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.12)]"
+    >
+      <div className="flex items-start gap-4">
+        <VignettePublication type={groupe.pluriel} taille="petite" />
+        <div className="min-w-0 pt-1">
+          <h3 className="m-0 text-[19px] font-bold leading-[1.25] tracking-[-0.02em] text-heading transition-colors group-hover:text-primary">
+            {groupe.pluriel}
+          </h3>
+          <p className="m-0 mt-1.5 text-[14px] font-semibold text-primary">{pluriel(groupe.nombre, "publication")}</p>
+        </div>
+      </div>
+
+      <p className="m-0 mt-4 flex-1 text-[15px] leading-6 text-body">{groupe.description}</p>
+
+      <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
+        {groupe.derniere ? (
+            <span className="text-[13px] text-muted">
+              Dernière : <time dateTime={groupe.derniere}>{dateLongue(groupe.derniere)}</time>
+            </span>
+        ) : (
+            <span />
+        )}
+        <span className="inline-flex items-center gap-1 text-[14px] font-semibold text-primary">
+          Voir
+          <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+        </span>
+      </div>
+    </Link>
+);
+
+CarteType.propTypes = {
+  groupe: PropTypes.shape({
+    etiquette: PropTypes.string.isRequired,
+    pluriel: PropTypes.string.isRequired,
+    description: PropTypes.string,
+    nombre: PropTypes.number.isRequired,
+    derniere: PropTypes.string,
+  }).isRequired,
+};
 
 const Publications = () => {
   const { donnees, chargement, erreur } = useApi(getLivrables, "livrables");
+  const groupes = regrouperParType(donnees || []);
 
   return (
       <Section id="publications" className="bg-primary/5">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
-          <EnteteSection
-              className="!mb-0 lg:sticky lg:top-24 lg:self-start"
-              titre="Nos dernières productions ouvertes au public"
-              texte="Études, notes de veille et fiches d'analyse produites par nos experts, en accès libre."
-          />
+        <EnteteSection
+            titre="Nos publications en accès libre"
+            texte="Notes de veille, fiches d'analyse et études produites par nos experts. Choisissez un type de publication pour parcourir les documents."
+        />
 
-          <div className="border-y border-border">
-            {chargement &&
-                [0, 1, 2].map((i) => (
-                    <div key={i} className="flex flex-col gap-2.5 border-b border-border py-6 last:border-none">
-                      <div className="h-3 w-16 animate-pulse rounded bg-[#EFEFEF]" />
-                      <div className="h-4 w-2/3 animate-pulse rounded bg-[#EFEFEF]" />
-                      <div className="h-3 w-1/2 animate-pulse rounded bg-[#EFEFEF]" />
+        {/* Les cartes juste sous le titre, sur toute la largeur */}
+        <div>
+          {chargement && (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {[0, 1, 2, 3].map((i) => (
+                    <div key={i} className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
+                      <div className="flex gap-4">
+                        <div className="h-[96px] w-[72px] animate-pulse rounded-[3px] bg-[#EFEFEF]" />
+                        <div className="flex flex-1 flex-col gap-2 pt-1">
+                          <div className="h-4 w-2/3 animate-pulse rounded bg-[#EFEFEF]" />
+                          <div className="h-3 w-1/3 animate-pulse rounded bg-[#EFEFEF]" />
+                        </div>
+                      </div>
+                      <div className="h-3 w-full animate-pulse rounded bg-[#EFEFEF]" />
+                      <div className="h-3 w-4/5 animate-pulse rounded bg-[#EFEFEF]" />
                     </div>
                 ))}
+              </div>
+          )}
 
-            {!chargement && (erreur || !donnees?.length) && (
-                <p className="m-0 py-10 text-[15px] text-body">
-                  {erreur
-                      ? "Les publications ne peuvent pas être chargées pour le moment. Réessayez dans quelques instants."
-                      : "Aucune publication pour le moment."}
-                </p>
-            )}
+          {!chargement && (erreur || !groupes.length) && (
+              <p className="m-0 border-y border-border py-10 text-[15px] text-body">
+                {erreur
+                    ? "Les publications ne peuvent pas être chargées pour le moment. Réessayez dans quelques instants."
+                    : "Aucune publication pour le moment."}
+              </p>
+          )}
 
-            {donnees?.slice(0, NOMBRE_ACCUEIL).map((l, i) => {
-              const pdf = urlFichier(l.fichier);
-              return (
-                  <RevealOnScroll key={l.id} delay={i * 70} className="border-b border-border last:border-none">
-                  <article className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0">
-                      <span className="inline-flex items-center gap-2">
-                        <span aria-hidden="true" className={`h-2 w-2 rounded-full ${couleurType(l.etiquette)}`} />
-                        <Etiquette>{l.etiquette}</Etiquette>
-                      </span>
-                      <h3 className="m-0 mt-1.5 text-[18px] font-bold tracking-[-0.02em] text-heading">{l.titre}</h3>
-                      {l.description && <p className="m-0 mt-1 text-[15px] leading-6 text-body">{l.description}</p>}
-                      <p className="m-0 mt-2 text-[13px] text-muted">Publié le {dateLongue(l.publie_le)}</p>
-                    </div>
-                    <div className="flex shrink-0 gap-2">
-                      <a
-                          href={pdf}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-4 py-2 text-[14px] text-heading no-underline hover:border-heading"
-                      >
-                        Lire <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                      <button
-                          type="button"
-                          onClick={() => telecharger(pdf, `${l.titre}.pdf`)}
-                          aria-label={`Télécharger ${l.titre}`}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-none bg-primary px-4 py-2 text-[14px] text-white hover:bg-primary-hover"
-                      >
-                        <Download className="h-3.5 w-3.5" /> PDF
-                      </button>
-                    </div>
-                  </article>
-                  </RevealOnScroll>
-              );
-            })}
+          {groupes.length > 0 && (
+              <>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {groupes.map((g, i) => (
+                      <RevealOnScroll key={g.etiquette} delay={i * 70} className="h-full">
+                        <CarteType groupe={g} />
+                      </RevealOnScroll>
+                  ))}
+                </div>
 
-            {donnees?.length > 0 && (
-                <div className="py-6">
+                <div className="pt-6">
                   <Link
                       to="/publications"
                       className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-primary no-underline hover:underline"
                   >
-                    Toutes les publications{donnees.length > NOMBRE_ACCUEIL && ` (${donnees.length})`}
+                    Toutes les publications ({donnees.length})
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
-            )}
-          </div>
+              </>
+          )}
         </div>
       </Section>
   );

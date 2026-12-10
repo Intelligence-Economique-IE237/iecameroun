@@ -39,6 +39,7 @@ GLOSSAIRE: dict[str, dict[str, str]] = {
         "Veille technologique": "Technology monitoring",
         "veille législative et réglementaire": "legislative and regulatory monitoring",
         "Veille législative et réglementaire": "Legislative and regulatory monitoring",
+        "note de veille": "monitoring brief",
         "notes de veille": "monitoring briefs",
         "Veille & analyse": "Monitoring & analysis",
         "Veille & analyse concurrentielle": "Competitor monitoring & analysis",
@@ -53,6 +54,11 @@ GLOSSAIRE: dict[str, dict[str, str]] = {
         "aide à la décision": "decision support",
         "souveraineté économique": "economic sovereignty",
         "Influence & lobbying": "Influence & lobbying",
+        # --- Types de publications (cartes de l'accueil, page Publications) ---
+        "fiche d'analyse": "analysis note",
+        "fiches d'analyse": "analysis notes",
+        "Policy Brief": "Policy Brief",
+        "Policy Briefs": "Policy Briefs",
         # --- Phrases du site ---
         "Un Think-Do Tank républicain": "A republican Think-Do Tank",
     },

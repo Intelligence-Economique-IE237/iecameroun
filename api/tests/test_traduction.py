@@ -82,8 +82,26 @@ def test_glossaire_texte_identique_impose(client, faux_service, monkeypatch):
     monkeypatch.setattr(glossaire, "GLOSSAIRE", {"en": {"Veille & analyse concurrentielle": "Competitor monitoring & analysis"}})
     monkeypatch.setattr(traduction_service, "GLOSSAIRE", glossaire.GLOSSAIRE)
     # Majuscules et espaces ne comptent pas ; le service externe n'est pas appelé
-    r = client.post("/traduction", json={"cible": "en", "textes": ["veille &  analyse CONCURRENTIELLE"]})
+    r = client.post("/traduction", json={"cible": "en", "textes": ["Veille &  analyse CONCURRENTIELLE"]})
     assert r.json()["traductions"] == ["Competitor monitoring & analysis"]
+    assert faux_service == []
+
+
+def test_glossaire_garde_la_majuscule_initiale(client, faux_service, monkeypatch):
+    monkeypatch.setattr(traduction_service, "GLOSSAIRE", {"en": {
+        "notes de veille": "monitoring briefs",
+        "intelligence économique": "competitive intelligence",
+        "Intelligence Économique": "Competitive Intelligence",
+    }})
+    textes = ["Notes de veille", "notes de veille", "intelligence économique", "Intelligence Économique", "Intelligence économique"]
+    r = client.post("/traduction", json={"cible": "en", "textes": textes})
+    assert r.json()["traductions"] == [
+        "Monitoring briefs",  # majuscule du texte recopiée
+        "monitoring briefs",
+        "competitive intelligence",  # entrée identique préférée
+        "Competitive Intelligence",
+        "Competitive Intelligence",  # même entrée aux majuscules près : la dernière, majuscule gardée
+    ]
     assert faux_service == []
 
 

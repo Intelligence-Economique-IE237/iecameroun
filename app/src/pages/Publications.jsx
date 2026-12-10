@@ -6,7 +6,9 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ChargementLogo from "../components/ChargementLogo";
 import RevealOnScroll from "../components/RevealOnScroll";
+import VignettePublication from "../components/VignettePublication";
 import { Conteneur, TraitAccent } from "../components/ui";
+import { infosType } from "../data/typesPublications";
 import { dateLongue, getLivrables, urlFichier, useApi } from "../api";
 import { telecharger } from "../utils/telechargement";
 
@@ -23,32 +25,13 @@ const normaliser = (texte) =>
 
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 
-// Vignette du document : une petite couverture aux couleurs IE237
-const Vignette = ({ type }) => (
-    <div
-        aria-hidden="true"
-        className="relative flex h-[132px] w-[100px] shrink-0 flex-col justify-between overflow-hidden rounded-[3px] bg-primary p-3 shadow-[0_8px_20px_-10px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:-translate-y-0.5"
-    >
-      <span className="absolute inset-y-0 left-0 w-1.5 bg-primary-hover" />
-      <img src="/logo-ie237.svg" alt="" className="h-6 w-6 brightness-0 invert" />
-      <div>
-        <span className="mb-1.5 block h-[2px] w-6 rounded-full bg-tertiary" />
-        <span className="line-clamp-3 text-[9.5px] font-semibold uppercase leading-[1.25] tracking-[0.08em] text-white">
-          {type}
-        </span>
-      </div>
-    </div>
-);
-
-Vignette.propTypes = { type: PropTypes.string };
-
 // Une ligne de la liste : vignette à gauche, références à droite
 const LignePublication = ({ publication }) => {
   const pdf = urlFichier(publication.fichier);
   return (
       <article className="group flex gap-5 border-b border-border py-7 sm:gap-7">
         <a href={pdf} target="_blank" rel="noreferrer" tabIndex={-1} className="no-underline">
-          <Vignette type={publication.etiquette} />
+          <VignettePublication type={publication.etiquette} />
         </a>
 
         <div className="flex min-w-0 flex-1 flex-col">
@@ -125,14 +108,18 @@ const Publications = () => {
     setParams(suivants, { replace: true });
   };
 
+  // Arrivée depuis une carte de l'accueil (?type=…) : la page prend le nom du type
+  const infos = type ? infosType(type) : null;
+
   useEffect(() => {
-    document.title = "Publications | IE237";
+    document.title = infos ? `${infos.pluriel} | Publications | IE237` : "Publications | IE237";
     const meta = document.querySelector('head > meta[name="description"]');
     if (meta) {
-      meta.content =
-          "Études, notes de veille, fiches d'analyse et policy briefs du Think-Do Tank IE237, en accès libre.";
+      meta.content = infos
+          ? `${infos.pluriel} du Think-Do Tank IE237, en accès libre. ${infos.description}`
+          : "Études, notes de veille, fiches d'analyse et policy briefs du Think-Do Tank IE237, en accès libre.";
     }
-  }, []);
+  }, [infos?.pluriel, infos?.description]);
 
   // On revient aux premières publications à chaque changement de filtre
   // et, si la liste est déjà passée sous la barre de navigation, on remonte en douceur à son début
@@ -197,19 +184,32 @@ const Publications = () => {
                   Accueil
                 </Link>
                 <ChevronRight className="h-3.5 w-3.5" />
-                <span className="text-heading">Publications</span>
+                {infos ? (
+                    <>
+                      <Link to="/publications" className="text-muted no-underline hover:text-primary">
+                        Publications
+                      </Link>
+                      <ChevronRight className="h-3.5 w-3.5" />
+                      <span className="text-heading">{infos.pluriel}</span>
+                    </>
+                ) : (
+                    <span className="text-heading">Publications</span>
+                )}
               </nav>
               <div className="max-w-2xl">
                 <TraitAccent />
                 <h1 className="m-0 text-[40px] font-bold leading-[1.06] tracking-[-0.03em] text-heading sm:text-[52px]">
-                  Publications
+                  {infos ? infos.pluriel : "Publications"}
                 </h1>
                 {donnees && (
-                    <p className="m-0 mt-3 text-[15px] font-semibold text-primary">{pluriel(publications.length, "publication")}</p>
+                    <p className="m-0 mt-3 text-[15px] font-semibold text-primary">
+                      {pluriel(infos ? publications.filter((p) => p.etiquette === type).length : publications.length, "publication")}
+                    </p>
                 )}
                 <p className="m-0 mt-3 text-[17px] leading-7 text-body">
-                  Études, notes de veille, fiches d&apos;analyse et policy briefs produits par les experts du Think-Do Tank
-                  IE237, en accès libre.
+                  {infos
+                      ? infos.description
+                      : "Études, notes de veille, fiches d'analyse et policy briefs produits par les experts du Think-Do Tank IE237, en accès libre."}
                 </p>
               </div>
             </RevealOnScroll>

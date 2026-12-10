@@ -78,6 +78,28 @@ def _expressions(cible: str) -> dict[str, str]:
     return {_normaliser(source): texte for source, texte in GLOSSAIRE.get(cible, {}).items()}
 
 
+def _traduction_imposee(texte: str, cible: str) -> str | None:
+    """Traduction du glossaire pour un texte identique à une entrée, ou None.
+
+    L'entrée écrite exactement pareil (majuscules comprises) est préférée ; sinon on prend
+    celle qui ne diffère que par les majuscules, en recopiant la majuscule initiale du texte
+    (« Notes de veille » → « Monitoring briefs », « notes de veille » → « monitoring briefs »).
+    """
+    entrees = GLOSSAIRE.get(cible, {})
+    compact = " ".join(texte.split())
+    for source, traduction in entrees.items():
+        if " ".join(source.split()) == compact:
+            return traduction
+    traduction = _expressions(cible).get(_normaliser(texte))
+    if traduction is None:
+        return None
+    if compact[:1].isupper() and traduction[:1].islower():
+        return traduction[:1].upper() + traduction[1:]
+    if compact[:1].islower() and traduction[:1].isupper() and not compact.isupper():
+        return traduction[:1].lower() + traduction[1:]
+    return traduction
+
+
 def empreinte(texte: str, cible: str = "") -> str:
     return hashlib.sha256(f"{signature(cible)}\n{texte}".encode("utf-8")).hexdigest()
 
@@ -255,7 +277,7 @@ def traduire(session: Session, textes: list[str], cible: str, ip: str = "") -> l
     # Textes identiques à une entrée du glossaire : traduction imposée, sans appel externe
     expressions = _expressions(cible)
     for t in list(a_traduire):
-        impose = expressions.get(_normaliser(t))
+        impose = _traduction_imposee(t, cible)
         if impose is not None:
             resultats[t] = impose
             a_traduire.discard(t)
