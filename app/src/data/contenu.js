@@ -156,7 +156,7 @@ export const stats = [
 export const logosPartenaires1 = [
   "/IRIC_Yaoundé_Logo.png",
   "/CRTV_logo_2017.png",
-  "/logo-minfof.webp",
+  "/ag237.png",
   "/logo-univ-dschang.png",
   "/seal.png",
   "/vignettes/Gpe.webp",
