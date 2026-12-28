@@ -214,6 +214,7 @@ export const photos = [
   { src: "/IMG_4183.webp", vignette: "/vignettes/IMG_4183.webp", titre: "École des officiers de la Gendarmerie nationale", lieu: "", date: "" },
   { src: "/IMG_0372.JPG-1.webp", vignette: "/vignettes/IMG_0372.webp", titre: "Bureau régional de l'UNESCO pour l'Afrique centrale", lieu: "", date: "" },
   { src: "/0D1A0294.webp", vignette: "/vignettes/0D1A0294.webp", titre: "JAIE", lieu: "ENAM", date: "Mai 2026" },
+  { src: "/IMG_8460.JPG.jpeg", vignette: "/vignettes/IMG_8460.JPG.jpeg", titre: "Partenariat IE237 - Agronomie 237", lieu: "Bastos", date: "" },
 ];
 
 // Légende lisible d'une photo
